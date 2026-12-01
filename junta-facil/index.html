@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Junta Fácil</title>
+<meta name="description" content="Organiza tu junta o pandero: turnos por sorteo, quién pagó, fechas y recordatorios por WhatsApp.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f5f4f8; --card:#ffffff; --ink:#1c1830; --muted:#625c78; --line:#e2dfeb;
+  --brand:#6d28d9; --brand-ink:#ffffff; --ok:#067647; --warn:#b42318; --wa:#128c4a; --hl:#f1ebfd;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#110f19; --card:#1b1826; --ink:#ece9f5; --muted:#a39db8; --line:#2d2940;
+    --brand:#a78bfa; --brand-ink:#170b33; --ok:#6ee7a8; --warn:#ff8a80; --wa:#3ddc84; --hl:#261f3b;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:88px}
+header{background:var(--brand);color:var(--brand-ink);padding:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px;overflow-wrap:anywhere}
+header .sub{opacity:.85;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:13px}
+input,select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--ok)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+label.check{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin-top:12px}
+button{font:inherit;border:0;border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.primary{background:var(--brand);color:var(--brand-ink);font-weight:600}
+button.ok{background:var(--ok);color:#fff;font-weight:600}
+button.wa{background:var(--wa);color:#fff;font-weight:600}
+button.small{padding:6px 10px;font-size:13px}
+button.block{width:100%}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .v{font-size:20px;font-weight:700}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:8px}
+.item:last-child{border-bottom:0}
+.click{cursor:pointer}
+.name{font-weight:600;overflow-wrap:anywhere}
+.round{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+.round.cur{border-color:var(--brand);background:var(--hl)}
+.round-h{display:flex;justify-content:space-between;align-items:center;padding:12px;gap:8px;cursor:pointer}
+.round-b{padding:0 12px 12px}
+.pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.pill.done{background:var(--ok);color:#fff}
+.pill.cur{background:var(--brand);color:var(--brand-ink)}
+.pill.next{background:var(--line);color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:var(--muted);font-size:13px}
+nav button.on{color:var(--brand);font-weight:700}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;max-width:90vw}
+.back{background:none;color:var(--brand-ink);padding:0 8px 0 0;font-size:22px;flex:0}
+.empty{text-align:center;color:var(--muted);padding:20px 8px}
+.lock{font-size:13px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="align-items:center">
+    <button id="btnBack" class="back hidden" aria-label="Volver">←</button>
+    <div>
+      <h1 id="title">Junta Fácil</h1>
+      <div class="sub" id="subtitle">Tu junta ordenada, sin peleas</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LISTA DE JUNTAS -->
+  <section id="vList">
+    <div class="card">
+      <strong>Mis juntas</strong>
+      <div id="juntaList"></div>
+    </div>
+    <div class="card">
+      <strong>Nueva junta</strong>
+      <label for="jName">Nombre</label>
+      <input id="jName" maxlength="50" placeholder="Ej: Junta del mercado">
+      <div class="row">
+        <div><label for="jCuota">Cuota (S/)</label><input id="jCuota" inputmode="decimal" placeholder="100"></div>
+        <div><label for="jFreq">Frecuencia</label>
+          <select id="jFreq"><option value="semanal">Semanal</option><option value="quincenal">Quincenal</option><option value="mensual" selected>Mensual</option></select>
+        </div>
+      </div>
+      <label for="jStart">Fecha de la primera entrega</label>
+      <input id="jStart" type="date">
+      <label for="jYape">Yape / Plin del organizador (opcional)</label>
+      <input id="jYape" inputmode="tel" maxlength="15" placeholder="987 654 321">
+      <label class="check"><input type="checkbox" id="jRecv" checked> El que cobra también paga su cuota ese turno</label>
+      <div style="margin-top:12px"><button class="primary block" id="btnCreate">Crear junta</button></div>
+    </div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="vJunta" class="hidden">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="muted">Cuota</div><div class="v" id="sCuota"></div></div>
+        <div class="stat"><div class="muted">Pozo por turno</div><div class="v" id="sPozo"></div></div>
+        <div class="stat"><div class="muted">Le toca ahora</div><div class="v" id="sNow"></div></div>
+        <div class="stat"><div class="muted">Fecha</div><div class="v" id="sDate" style="font-size:16px"></div></div>
+      </div>
+      <div style="margin-top:12px"><button class="wa block" id="btnShare">Enviar calendario al grupo</button></div>
+    </div>
+
+    <div class="card">
+      <strong>Turnos</strong>
+      <div id="rounds"></div>
+    </div>
+
+    <div class="card">
+      <strong>Participantes (<span id="mCount">0</span>)</strong>
+      <div class="muted">El orden de la lista es el orden de los turnos.</div>
+      <div id="members"></div>
+      <div id="memberEdit">
+        <label for="mName">Nombre</label>
+        <input id="mName" maxlength="40" placeholder="Ej: Sra. Juana">
+        <label for="mPhone">Celular (opcional)</label>
+        <input id="mPhone" inputmode="tel" maxlength="15" placeholder="987 654 321">
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="btnAddMember">Agregar</button>
+          <button id="btnDraw">🎲 Sortear turnos</button>
+        </div>
+      </div>
+      <div class="lock hidden" id="memberLock">🔒 La junta ya empezó: ya no se pueden cambiar los participantes ni el orden.</div>
+    </div>
+
+    <div class="card"><button class="block" id="btnDelJunta" style="color:var(--warn)">Eliminar junta</button></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="vAjustes" class="hidden">
+    <div class="card">
+      <strong>Copia de seguridad</strong>
+      <p class="muted">Los datos se guardan solo en este celular. Descarga una copia después de cada turno.</p>
+      <div class="row">
+        <button id="btnExport">Descargar copia</button>
+        <button id="btnImport">Restaurar copia</button>
+      </div>
+      <input id="fileImport" type="file" accept="application/json,.json" class="hidden">
+    </div>
+    <div class="card muted">
+      Junta Fácil funciona sin internet. Para instalarla, abre el menú del navegador y elige “Agregar a pantalla de inicio”.
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="tabList" class="on">🤝 Juntas</button>
+  <button id="tabAjustes">⚙️ Ajustes</button>
+</nav>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
