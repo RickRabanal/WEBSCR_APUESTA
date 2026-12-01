@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiado Fácil</title>
+<meta name="description" content="Cuaderno digital de fiados para bodegas: controla quién te debe y cobra por WhatsApp con Yape o Plin.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f4f6f5; --card:#ffffff; --ink:#14201d; --muted:#5b6b67; --line:#dde4e2;
+  --brand:#0f766e; --brand-ink:#ffffff; --debt:#b42318; --pay:#067647; --wa:#128c4a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1513; --card:#17211e; --ink:#e7efec; --muted:#9aaba6; --line:#273531;
+    --brand:#2dd4bf; --brand-ink:#04201c; --debt:#ff8a80; --pay:#6ee7a8; --wa:#3ddc84;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:88px}
+header{background:var(--brand);color:var(--brand-ink);padding:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}
+header .sub{opacity:.85;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.total .amt{font-size:28px;font-weight:700;color:var(--debt)}
+.muted{color:var(--muted);font-size:13px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+button{font:inherit;border:0;border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.primary{background:var(--brand);color:var(--brand-ink);font-weight:600}
+button.debt{background:var(--debt);color:#fff;font-weight:600}
+button.pay{background:var(--pay);color:#fff;font-weight:600}
+button.wa{background:var(--wa);color:#fff;font-weight:600}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.list .item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;gap:8px}
+.list .item:last-child{border-bottom:0}
+.name{font-weight:600;overflow-wrap:anywhere}
+.bal{font-weight:700;white-space:nowrap}
+.bal.d{color:var(--debt)} .bal.z{color:var(--pay)}
+.mov{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+.mov:last-child{border-bottom:0}
+.tag{font-size:12px;font-weight:600}
+.tag.d{color:var(--debt)} .tag.p{color:var(--pay)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:var(--muted);font-size:13px}
+nav button.on{color:var(--brand);font-weight:700}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;max-width:90vw}
+.back{background:none;color:var(--brand-ink);padding:0 8px 0 0;font-size:22px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="align-items:center">
+    <button id="btnBack" class="back hidden" aria-label="Volver" style="flex:0">←</button>
+    <div>
+      <h1 id="title">Fiado Fácil</h1>
+      <div class="sub" id="subtitle">Cuaderno de fiados</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- CLIENTES -->
+  <section id="vClientes">
+    <div class="card total">
+      <div><div class="muted">Total por cobrar</div><div class="amt" id="grandTotal">S/ 0.00</div></div>
+      <div class="muted" id="countDebtors"></div>
+    </div>
+    <div class="card">
+      <input id="search" type="search" placeholder="Buscar cliente…" autocomplete="off">
+      <div class="list" id="clientList"></div>
+    </div>
+    <div class="card">
+      <strong>Nuevo cliente</strong>
+      <label for="newName">Nombre</label>
+      <input id="newName" maxlength="60" placeholder="Ej: Sra. Rosa (Mz B)">
+      <label for="newPhone">Celular (opcional, para WhatsApp)</label>
+      <input id="newPhone" inputmode="tel" maxlength="15" placeholder="987 654 321">
+      <div style="margin-top:12px"><button class="primary" id="btnAddClient" style="width:100%">Agregar cliente</button></div>
+    </div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="vDetalle" class="hidden">
+    <div class="card total">
+      <div><div class="muted">Debe</div><div class="amt" id="detBal">S/ 0.00</div></div>
+      <button class="wa" id="btnWa">Cobrar por WhatsApp</button>
+    </div>
+    <div class="card">
+      <label for="amount">Monto (S/)</label>
+      <input id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off">
+      <label for="note">Detalle (opcional)</label>
+      <input id="note" maxlength="80" placeholder="Ej: 2 panes, 1 leche">
+      <div class="row" style="margin-top:12px">
+        <button class="debt" id="btnFiado">+ Fiado</button>
+        <button class="pay" id="btnAbono">− Pagó</button>
+      </div>
+    </div>
+    <div class="card">
+      <strong>Movimientos</strong>
+      <div id="movList"></div>
+    </div>
+    <div class="card">
+      <strong>Editar cliente</strong>
+      <label for="editName">Nombre</label>
+      <input id="editName" maxlength="60">
+      <label for="editPhone">Celular</label>
+      <input id="editPhone" inputmode="tel" maxlength="15">
+      <div class="row" style="margin-top:12px">
+        <button id="btnSaveClient">Guardar</button>
+        <button id="btnDelClient" style="color:var(--debt)">Eliminar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="vAjustes" class="hidden">
+    <div class="card">
+      <strong>Datos del negocio</strong>
+      <label for="shopName">Nombre de la bodega</label>
+      <input id="shopName" maxlength="50" placeholder="Bodega Doña Carmen">
+      <label for="yape">Número Yape / Plin (para cobrar)</label>
+      <input id="yape" inputmode="tel" maxlength="15" placeholder="987 654 321">
+      <label for="msgTpl">Mensaje de cobro</label>
+      <textarea id="msgTpl" rows="4"></textarea>
+      <div class="muted">Usa {nombre}, {monto}, {bodega} y {yape}.</div>
+      <div style="margin-top:12px"><button class="primary" id="btnSaveCfg" style="width:100%">Guardar</button></div>
+    </div>
+    <div class="card">
+      <strong>Copia de seguridad</strong>
+      <p class="muted">Los datos se guardan solo en este celular. Descarga una copia cada semana.</p>
+      <div class="row">
+        <button id="btnExport">Descargar copia</button>
+        <button id="btnImport">Restaurar copia</button>
+      </div>
+      <div style="margin-top:8px"><button id="btnCsv" style="width:100%">Exportar a Excel (CSV)</button></div>
+      <input id="fileImport" type="file" accept="application/json,.json" class="hidden">
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="tabClientes" class="on">📒 Clientes</button>
+  <button id="tabAjustes">⚙️ Ajustes</button>
+</nav>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>

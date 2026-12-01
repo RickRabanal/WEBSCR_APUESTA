@@ -1,0 +1,27 @@
+const assert = require('assert');
+const C = require('./core.js');
+assert.strictEqual(C.parseSoles('12.5'), 1250);
+assert.strictEqual(C.parseSoles('12,50'), 1250);
+assert.strictEqual(C.parseSoles('S/ 3'), 300);
+assert.strictEqual(C.parseSoles('0.10'), 10);
+assert.strictEqual(C.parseSoles('0.1'), 10);
+assert.strictEqual(C.parseSoles('0'), null);
+assert.strictEqual(C.parseSoles('-5'), null);
+assert.strictEqual(C.parseSoles('abc'), null);
+assert.strictEqual(C.parseSoles('1.234'), null);
+assert.strictEqual(C.formatSoles(123456), 'S/ 1,234.56');
+assert.strictEqual(C.formatSoles(5), 'S/ 0.05');
+assert.strictEqual(C.formatSoles(-250), '-S/ 2.50');
+assert.strictEqual(C.normalizePhone('987 654 321'), '51987654321');
+assert.strictEqual(C.normalizePhone('+51 987-654-321'), '51987654321');
+assert.strictEqual(C.normalizePhone('01 4567890'), null);
+// 0.1 + 0.2 sin errores de redondeo
+const c = { movs: [{type:'fiado',cents:C.parseSoles('0.10')},{type:'fiado',cents:C.parseSoles('0.20')},{type:'abono',cents:C.parseSoles('0.05')}] };
+assert.strictEqual(C.balance(c), 25);
+assert.strictEqual(C.fillTemplate('Hola {nombre}, debes {monto} {x}', {nombre:'Rosa', monto:'S/ 5.00'}), 'Hola Rosa, debes S/ 5.00 {x}');
+const csv = C.toCSV([{name:'=CMD()', phone:'', movs:[{type:'fiado',cents:500,note:'pan "frances"',at:0}]}]);
+assert.ok(csv.includes(`"'=CMD()"`) && csv.includes('"pan ""frances"""'));
+assert.throws(() => C.sanitizeBackup({clients:[{name:'x', movs:[{type:'fiado', cents:-1}]}]}));
+assert.throws(() => C.sanitizeBackup({}));
+assert.strictEqual(C.sanitizeBackup({clients:[{name:' Ana ', movs:[{type:'abono',cents:100,at:1}]}]}).clients[0].name, 'Ana');
+console.log('OK: todas las pruebas pasaron');
