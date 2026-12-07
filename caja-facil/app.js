@@ -46,7 +46,8 @@ function friendly(e) {
   if (code.includes('network')) return 'Sin conexión. Revisa tu internet e intenta otra vez.';
   if (code.includes('unauthorized-domain')) return 'Este sitio no está autorizado en Firebase (Dominios autorizados).';
   if (code.includes('permission-denied')) return 'Sin permiso para leer tus datos. Revisa las reglas de Firestore.';
-  if (code.includes('popup')) return 'Permite las ventanas emergentes para entrar con Google.';
+  if (code === 'auth/popup-blocked') return 'El navegador frenó la ventana de Google. Toca otra vez "Continuar con Google".';
+  if (code.includes('popup')) return 'No se pudo abrir la ventana de Google. Toca otra vez el botón.';
   return (e && e.message) || 'Algo salió mal';
 }
 

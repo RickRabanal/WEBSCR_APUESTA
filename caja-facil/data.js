@@ -48,8 +48,6 @@ async function firebaseBackend() {
   }
   const provider = new A.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  // Si se usó el plan B (redirección), recoger el resultado
-  A.getRedirectResult(auth).catch(() => {});
 
   const uid = () => { if (!auth.currentUser) throw new Error('Inicia sesión'); return auth.currentUser.uid; };
   const userDoc = () => F.doc(db, 'users', uid());
@@ -61,14 +59,13 @@ async function firebaseBackend() {
     onUser(cb) {
       return A.onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null));
     },
+    // Solo ventana emergente: la redirección falla en Safari/iPhone porque bloquea el almacenamiento
+    // entre sitios (la app está en github.io y el login en firebaseapp.com).
     async signIn() {
       try { await A.signInWithPopup(auth, provider); }
       catch (e) {
-        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
-          await A.signInWithRedirect(auth, provider);
-        } else if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) {
-          return; // el usuario cerró la ventana
-        } else throw e;
+        if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+        throw e; // auth/popup-blocked: la app pide tocar de nuevo (la 2da vez ya no hay espera previa)
       }
     },
     async reauth() { await A.reauthenticateWithPopup(auth.currentUser, provider); },
