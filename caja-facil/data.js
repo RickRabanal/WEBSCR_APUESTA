@@ -3,9 +3,14 @@
 //  - Demo (?demo=1): datos solo en este navegador, para probar o mostrar la app sin cuenta.
 const SDK = 'https://www.gstatic.com/firebasejs/12.19.0/';
 
+// En Firebase Hosting (cajafacil.web.app) el login usa el mismo dominio de la página:
+// así Safari/iPhone no bloquea el inicio de sesión. En otros sitios usa el dominio por defecto.
+const HOST = typeof location !== 'undefined' ? location.hostname : '';
+const MISMO_DOMINIO = /\.(web\.app|firebaseapp\.com)$/.test(HOST);
+
 export const firebaseConfig = {
   apiKey: 'AIzaSyBVKBIoWkGA8xVjsMkiqmRf6w8nsY_g7Y4',
-  authDomain: 'caja-facil-9db2d.firebaseapp.com',
+  authDomain: MISMO_DOMINIO ? HOST : 'caja-facil-9db2d.firebaseapp.com',
   projectId: 'caja-facil-9db2d',
   storageBucket: 'caja-facil-9db2d.firebasestorage.app',
   messagingSenderId: '763205331164',

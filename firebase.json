@@ -1,0 +1,16 @@
+{
+  "hosting": {
+    "site": "cajafacil",
+    "public": ".",
+    "cleanUrls": false,
+    "ignore": [
+      "firebase.json", ".firebaserc", "**/.*", "**/node_modules/**",
+      ".github/**", "promo/**", "**/*.md", "**/*.py", "**/test.js",
+      "caja-facil/firestore.rules"
+    ],
+    "headers": [
+      { "source": "**/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "vendedor/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra sin internet.
 // Solo maneja archivos de este sitio y la librería de Firebase; los datos los maneja Firebase.
-var CACHE = 'cajafacil-v3';
+var CACHE = 'cajafacil-v4';
 var FILES = ['./', 'index.html', 'core.js', 'data.js', 'app.js', 'manifest.webmanifest', 'icon.svg', '../ventas/config.js', '../ventas/licencia.js'];
 var SDK = 'https://www.gstatic.com/firebasejs/';
 self.addEventListener('install', function (e) {
