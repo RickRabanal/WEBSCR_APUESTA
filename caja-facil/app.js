@@ -119,9 +119,17 @@ function onUser(u) {
   }, (e) => loading(friendly(e), true));
 }
 
+// Atajo del ícono (Android): ?accion=in / ?accion=out abre directo la pantalla de anotar
+let pendingAction = new URLSearchParams(location.search).get('accion');
 function enter() {
   const p = prefs(); if (p.esp === 'negocio' || p.esp === 'personal') esp = p.esp;
   watchMonth(); goTab('vHome');
+  if (pendingAction === 'in' || pendingAction === 'out') {
+    const a = pendingAction; pendingAction = null;
+    const q = new URLSearchParams(location.search); q.delete('accion');
+    try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+    openAdd(a);
+  }
 }
 
 // ---------- movimientos ----------
