@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caja Fácil</title>
+<meta name="description" content="Controla lo que entra y sale de tu bolsillo y de tu negocio. Simple, en soles, con Yape y Plin.">
+<meta name="theme-color" content="#15803d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --bg:#f3f5f4; --card:#fff; --ink:#111a16; --muted:#5d6b65; --line:#dfe5e2;
+  --brand:#15803d; --brand-ink:#fff; --in:#15803d; --out:#dc2626; --soft:#e9f5ee;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c120f; --card:#151d19; --ink:#e8efeb; --muted:#9caca4; --line:#26322c;
+    --brand:#4ade80; --brand-ink:#052e16; --in:#4ade80; --out:#f87171; --soft:#16271e;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:12px 16px}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:14px}
+.center{text-align:center}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.primary{background:var(--brand);color:var(--brand-ink);font-weight:700}
+button.block{display:block;width:100%}
+button.link{background:none;color:var(--muted);text-decoration:underline;padding:8px}
+input,select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+/* Login */
+.login{min-height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:16px}
+.login img{width:96px;height:96px;border-radius:24px}
+.login h1{margin:8px 0 0;font-size:30px}
+.login p{margin:0 0 18px;color:var(--muted);font-size:17px;max-width:320px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:600;width:100%;max-width:320px;padding:14px}
+.legal{font-size:12px;color:var(--muted);max-width:320px;margin-top:14px}
+/* PIN */
+.pin{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.pin h2{margin:0;font-size:22px}
+.dots{display:flex;gap:16px;margin:8px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted)}
+.dots i.on{background:var(--brand);border-color:var(--brand)}
+.dots.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.keys button{height:76px;border-radius:50%;font-size:28px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+.keys button.ghost{background:none;border:0;font-size:22px}
+/* Home */
+.top{display:flex;gap:8px;margin-bottom:12px}
+.seg{flex:1;display:flex;background:var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;background:none;padding:10px 6px;border-radius:10px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.month{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.month button{background:none;font-size:22px;padding:6px 14px}
+.month strong{font-size:17px}
+.sum .big{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.sum .row{display:flex;gap:12px;margin-top:10px}
+.sum .row div{flex:1;background:var(--bg);border-radius:12px;padding:8px 10px}
+.pos{color:var(--in)} .neg{color:var(--out)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.actions button{padding:18px 10px;font-size:19px;font-weight:800;color:#fff;border-radius:16px}
+.actions .in{background:var(--in)} .actions .out{background:var(--out)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .actions button{color:#0c120f}}
+.day{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:14px 4px 6px;font-weight:600}
+.mov{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.mov:last-child{border-bottom:0}
+.mov .em{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:12px;flex:none}
+.mov .t{flex:1;min-width:0}
+.mov .t div:first-child{font-weight:600}
+.mov .t div:last-child{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mov .a{font-weight:700;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+/* Agregar */
+.sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sheet-h h2{margin:0;font-size:22px}
+.amount{font-size:38px;font-weight:800;text-align:center;padding:14px;border-width:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:12px;color:var(--ink)}
+.tile span{font-size:24px}
+.tile.on{border-color:var(--brand);background:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-size:14px}
+.chip.on{border-color:var(--brand);background:var(--soft);font-weight:600}
+/* Gráficos */
+.legend{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:14px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend b{margin-left:auto}
+.hbar{margin:8px 0}
+.hbar .l{display:flex;justify-content:space-between;font-size:14px}
+.hbar .b{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:4px}
+.hbar .b i{display:block;height:100%;background:var(--in);border-radius:5px}
+.lock{position:relative}
+.lock .veil{position:absolute;inset:0;background:var(--card);opacity:.92;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}
+.key{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--muted);justify-content:center;margin-top:6px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+/* Ajustes */
+.me{display:flex;gap:12px;align-items:center}
+.me img{width:44px;height:44px;border-radius:50%}
+.links a{color:var(--brand)}
+/* Nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px}
+nav button span{font-size:22px}
+nav button.on{color:var(--brand);font-weight:700}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;max-width:90vw;text-align:center}
+.banner{background:#fef3c7;color:#713f12;font-size:13px;text-align:center;padding:6px}
+</style>
+</head>
+<body>
+<div id="demoBanner" class="banner hidden">Modo demo: los datos se guardan solo en este navegador.</div>
+<main>
+  <!-- Cargando / error -->
+  <section id="vLoading" class="login">
+    <img src="icon.svg" alt="">
+    <p id="loadingMsg">Cargando…</p>
+    <button id="btnRetry" class="hidden">Reintentar</button>
+  </section>
+
+  <!-- Login -->
+  <section id="vLogin" class="login hidden">
+    <img src="icon.svg" alt="">
+    <h1>Caja Fácil</h1>
+    <p>Anota lo que entra y lo que sale. De tu bolsillo y de tu negocio.</p>
+    <button class="gbtn" id="btnGoogle">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Continuar con Google
+    </button>
+    <div class="legal">Tus datos se guardan en tu cuenta, en la nube de Google (Firebase). La app solo te deja verlos a ti. No vendemos ni compartimos tus datos.</div>
+  </section>
+
+  <!-- PIN -->
+  <section id="vPin" class="pin hidden">
+    <h2 id="pinTitle">Escribe tu PIN</h2>
+    <div class="muted" id="pinSub"></div>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="keys" id="keys">
+      <button>1</button><button>2</button><button>3</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <button class="ghost" data-k="out" aria-label="Salir">🚪</button><button>0</button><button class="ghost" data-k="del" aria-label="Borrar">⌫</button>
+    </div>
+    <button class="link" id="btnForgot">Olvidé mi PIN</button>
+  </section>
+
+  <!-- INICIO -->
+  <section id="vHome" class="hidden">
+    <div class="top">
+      <div class="seg" id="seg">
+        <button data-esp="personal">👤 Personal</button>
+        <button data-esp="negocio">🏪 Negocio</button>
+      </div>
+    </div>
+    <div class="month">
+      <button id="mPrev" aria-label="Mes anterior">‹</button>
+      <strong id="mName"></strong>
+      <button id="mNext" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="card sum">
+      <div class="muted">Te quedó este mes</div>
+      <div class="big" id="sNeto">S/ 0.00</div>
+      <div class="row">
+        <div><div class="muted">Entró</div><strong class="pos" id="sIn">S/ 0.00</strong></div>
+        <div><div class="muted">Salió</div><strong class="neg" id="sOut">S/ 0.00</strong></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="in" id="btnIn">➕ Entró</button>
+      <button class="out" id="btnOut">➖ Salió</button>
+    </div>
+    <div class="card" id="list"></div>
+  </section>
+
+  <!-- AGREGAR / EDITAR -->
+  <section id="vAdd" class="hidden">
+    <div class="sheet-h">
+      <h2 id="addTitle"></h2>
+      <button id="btnCloseAdd" aria-label="Cerrar">✕</button>
+    </div>
+    <input id="fAmount" class="amount" inputmode="decimal" placeholder="S/ 0.00" autocomplete="off">
+    <label>¿En qué?</label>
+    <div class="grid" id="fCats"></div>
+    <label>¿Cómo?</label>
+    <div class="chips" id="fPagos"></div>
+    <label for="fDate">Fecha</label>
+    <input id="fDate" type="date">
+    <label for="fNote">Nota (opcional)</label>
+    <input id="fNote" maxlength="80" placeholder="Ej: arroz y aceite">
+    <div style="margin-top:16px"><button class="primary block" id="btnSave" style="padding:16px;font-size:18px">Guardar</button></div>
+    <div style="margin-top:8px" id="delWrap"><button class="block" id="btnDel" style="color:var(--out)">Borrar</button></div>
+  </section>
+
+  <!-- GRÁFICOS -->
+  <section id="vCharts" class="hidden">
+    <div class="month">
+      <button id="cPrev" aria-label="Mes anterior">‹</button>
+      <strong id="cName"></strong>
+      <button id="cNext" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="card">
+      <strong>¿En qué se fue la plata?</strong>
+      <div class="center" id="donut" style="margin-top:10px"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <strong>¿Cómo te pagaron?</strong>
+      <div id="pagos"></div>
+    </div>
+    <div class="card lock" id="trendCard">
+      <strong>Últimos 6 meses</strong>
+      <div id="trend" style="margin-top:10px"></div>
+      <div class="key"><span><i style="background:var(--in)"></i>Entró</span><span><i style="background:var(--out)"></i>Salió</span></div>
+      <div class="veil hidden" id="trendVeil">
+        <strong>⭐ Función PRO</strong>
+        <div class="muted">Mira cómo te fue mes a mes.</div>
+        <button class="primary" data-buy>Pasar a PRO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="vSettings" class="hidden">
+    <div class="card me">
+      <img id="mePhoto" alt="" class="hidden">
+      <div><strong id="meName"></strong><div class="muted" id="meEmail"></div></div>
+    </div>
+    <div class="card">
+      <strong>Versión <span id="proBadge">Gratis</span></strong>
+      <p class="muted" id="proInfo"></p>
+      <div id="proBuy">
+        <button class="primary block" data-buy>⭐ Pasar a PRO</button>
+        <label for="proCode">¿Ya pagaste? Pega tu código de activación</label>
+        <input id="proCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Código de activación">
+        <div style="margin-top:8px"><button class="block" id="btnActivate">Activar</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <button class="block" id="btnExport">📄 Exportar a Excel ⭐</button>
+      <div style="margin-top:8px"><button class="block" id="btnChangePin">🔒 Cambiar PIN</button></div>
+      <div style="margin-top:8px"><button class="block" id="btnLogout">🚪 Cerrar sesión</button></div>
+    </div>
+    <div class="card muted">
+      <strong style="color:var(--ink)">Privacidad</strong>
+      <p>Tus movimientos se guardan en tu cuenta, en los servidores de Google (Firebase), que los cifran. La app solo te deja verlos a ti. No vendemos ni compartimos tus datos. Si borras un movimiento, se borra de la nube.</p>
+    </div>
+    <div class="card links">
+      <strong>Otros servicios</strong>
+      <p class="muted" style="margin:6px 0 0"><a href="../fiado-facil/">📒 Fiado Fácil</a>: cuaderno de fiados para bodegas.<br><a href="../junta-facil/">🤝 Junta Fácil</a>: organiza tu junta o pandero.</p>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" class="hidden">
+  <button data-tab="vHome" class="on"><span>🏠</span>Inicio</button>
+  <button data-tab="vCharts"><span>📊</span>Gráficos</button>
+  <button data-tab="vSettings"><span>⚙️</span>Ajustes</button>
+</nav>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="../ventas/config.js"></script>
+<script src="../ventas/licencia.js"></script>
+<script src="core.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

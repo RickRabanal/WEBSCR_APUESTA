@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function esDueno(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function movValido(d) {
+      return d.keys().hasOnly(['tipo', 'cents', 'cat', 'pago', 'nota', 'fecha', 'creado'])
+        && d.tipo in ['in', 'out']
+        && d.cents is int && d.cents > 0 && d.cents < 10000000000
+        && d.cat is string && d.cat.size() <= 20
+        && d.pago is string && d.pago.size() <= 20
+        && d.nota is string && d.nota.size() <= 80
+        && d.fecha is string && d.fecha.size() == 10
+        && d.creado is number;
+    }
+    // Perfil: PIN cifrado y licencias. Solo el dueño.
+    match /users/{uid} {
+      allow read, write: if esDueno(uid);
+    }
+    // Movimientos: solo el dueño, solo en "personal" o "negocio", y con datos válidos.
+    match /users/{uid}/espacios/{esp}/movs/{id} {
+      allow read, delete: if esDueno(uid) && esp in ['personal', 'negocio'];
+      allow create, update: if esDueno(uid) && esp in ['personal', 'negocio'] && movValido(request.resource.data);
+    }
+  }
+}

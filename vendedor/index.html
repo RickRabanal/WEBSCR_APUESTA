@@ -70,9 +70,10 @@ button.small{padding:6px 10px;font-size:13px}
       <strong>Nueva venta</strong>
       <label for="plan">Producto</label>
       <select id="plan">
+        <option value="caja">Caja Fácil PRO</option>
+        <option value="pack">Pack: todas las apps PRO</option>
         <option value="fiado">Fiado Fácil PRO</option>
         <option value="junta">Junta Fácil PRO</option>
-        <option value="pack">Pack: las dos apps PRO</option>
       </select>
       <label for="biz">Nombre del cliente o negocio</label>
       <input id="biz" maxlength="50" placeholder="Bodega Doña Carmen">
@@ -121,7 +122,7 @@ button.small{padding:6px 10px;font-size:13px}
   'use strict';
   var V = window.VENTAS, L = window.Licencia;
   var KEY_STORE = 'vendedor.clave', SALES = 'vendedor.ventas';
-  var NAMES = { fiado: 'Fiado Fácil PRO', junta: 'Junta Fácil PRO', pack: 'Pack Fiado Fácil + Junta Fácil PRO' };
+  var NAMES = { caja: 'Caja Fácil PRO', fiado: 'Fiado Fácil PRO', junta: 'Junta Fácil PRO', pack: 'Pack todas las apps PRO' };
   var privateKey = null, last = null;
   var $ = function (id) { return document.getElementById(id); };
   var subtle = window.crypto && window.crypto.subtle;
@@ -175,8 +176,10 @@ button.small{padding:6px 10px;font-size:13px}
   function links(plan, code) {
     var base = V.sitio;
     var out = [];
-    if (plan !== 'junta') out.push({ app: 'Fiado Fácil', url: base + 'fiado-facil/#activar=' + code });
-    if (plan !== 'fiado') out.push({ app: 'Junta Fácil', url: base + 'junta-facil/#activar=' + code });
+    var apps = { caja: ['Caja Fácil', 'caja-facil/'], fiado: ['Fiado Fácil', 'fiado-facil/'], junta: ['Junta Fácil', 'junta-facil/'] };
+    (plan === 'pack' ? ['caja', 'fiado', 'junta'] : [plan]).forEach(function (k) {
+      out.push({ app: apps[k][0], url: base + apps[k][1] + '#activar=' + code });
+    });
     return out;
   }
 

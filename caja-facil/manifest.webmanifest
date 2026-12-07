@@ -1,0 +1,12 @@
+{
+  "name": "Caja Fácil",
+  "short_name": "Caja Fácil",
+  "description": "Lo que entra y lo que sale, de tu bolsillo y de tu negocio",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f4",
+  "theme_color": "#15803d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -6,9 +6,9 @@ window.VENTAS = {
   yape: '',
   titular: '',
   // Precios en soles (pago único).
-  precios: { fiado: 29, junta: 19, pack: 39 },
+  precios: { caja: 19, fiado: 29, junta: 19, pack: 39 },
   // Opcional: links de cobro de Mercado Pago (tarjeta, Yape, etc.). Vacío = no se muestra el botón.
-  mercadoPago: { fiado: '', junta: '', pack: '' },
+  mercadoPago: { caja: '', fiado: '', junta: '', pack: '' },
   // Dirección pública del sitio (termina en /).
   sitio: 'https://rickrabanal.github.io/WEBSCR_APUESTA/',
   // Límites de la versión gratis.

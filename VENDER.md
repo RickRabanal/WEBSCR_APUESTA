@@ -1,7 +1,10 @@
 # Cómo vender las apps (guía del vendedor)
 
+**App principal: Caja Fácil** (`/caja-facil/`). Para mostrarla a un cliente sin que inicie sesión, usa el modo demo: `/caja-facil/?demo=1`.
+Fiado Fácil y Junta Fácil quedan como "Otros servicios".
+
 ## El flujo de venta
-1. **El cliente prueba gratis.** Cada mensaje de WhatsApp que manda la versión gratis lleva el link de la app, así que la app se promociona sola con cada cobro o recordatorio.
+1. **El cliente usa gratis.** En Caja Fácil, lo gratis incluye todo lo básico; PRO agrega los gráficos de varios meses y la exportación a Excel. En Fiado y Junta, Cada mensaje de WhatsApp que manda la versión gratis lleva el link de la app, así que la app se promociona sola con cada cobro o recordatorio.
 2. **Choca con el límite** (15 clientes en Fiado Fácil, 1 junta en Junta Fácil) o quiere quitar la publicidad. Toca **⭐ Pasar a PRO**.
 3. **Página de ventas** (`/#comprar`): ve el precio y tu número Yape/Plin, paga y toca **Enviar pedido por WhatsApp**. Te llega un mensaje ya escrito con el producto, el nombre de su negocio y la captura del pago.
 4. **Tú generas la licencia** en el panel de vendedor (`/vendedor/`): eliges el producto, escribes el nombre y el celular, tocas **Generar licencia** y luego **Enviar por WhatsApp**. Toma unos 20 segundos.
@@ -31,9 +34,15 @@ Edita `ventas/config.js` (se puede desde github.com):
 ## Lo que todavía no es automático
 Confirmar que el pago llegó a tu Yape. Yape y Plin no avisan a otras apps cuando recibes dinero. Para un cobro 100 % automático se necesita una cuenta de Mercado Pago (o Culqi/Izipay) más un pequeño servidor que reciba su aviso de pago y envíe la licencia solo.
 
+## Caja Fácil y Firebase
+- Login con Google y datos en Firestore (proyecto `caja-facil-9db2d`, plan gratis Spark).
+- Las reglas de seguridad están en `caja-facil/firestore.rules`. Se pegan en Firebase → Firestore → Reglas → Publicar.
+- El dominio `rickrabanal.github.io` debe estar en Authentication → Configuración → Dominios autorizados.
+
 ## Pruebas
 ```
 node ventas/test.js
 node fiado-facil/test.js
 node junta-facil/test.js
+node caja-facil/test.js
 ```

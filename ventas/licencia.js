@@ -10,7 +10,8 @@
     { kty: 'EC', crv: 'P-256', x: '6GU1cUu4lVw3NxH0tnQCcTOb5_imL4SofeC2pMdw-aI', y: '5x0uFGS6MXL0lZg2h4q5hNhJw2YeJBrrAeYG1-i2DX4' }
   ];
   var STORE = 'microapps.licencias';
-  var PLANS = ['fiado', 'junta', 'pack'];
+  var PLANS = ['caja', 'fiado', 'junta', 'pack'];
+  var APP_NAMES = { caja: 'Caja Fácil', fiado: 'Fiado Fácil', junta: 'Junta Fácil' };
   var ALG = { name: 'ECDSA', hash: 'SHA-256' };
 
   function subtle() {
@@ -108,7 +109,7 @@
       if (!lic.ok) return lic;
       if (app && !covers(lic, app)) {
         store(lic.code); // sirve para la otra app
-        return { ok: false, reason: 'Este código es para ' + (lic.plan === 'fiado' ? 'Fiado Fácil' : 'Junta Fácil') + '. Ábrelo en esa app.' };
+        return { ok: false, reason: 'Este código es para ' + APP_NAMES[lic.plan] + '. Ábrelo en esa app.' };
       }
       if (!store(lic.code)) return { ok: false, reason: 'No se pudo guardar el código en este celular' };
       return lic;
