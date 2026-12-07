@@ -4,7 +4,7 @@
 Fiado Fácil y Junta Fácil quedan como "Otros servicios".
 
 ## El flujo de venta
-1. **El cliente usa gratis.** En Caja Fácil, lo gratis incluye todo lo básico; PRO agrega los gráficos de varios meses y la exportación a Excel. En Fiado y Junta, Cada mensaje de WhatsApp que manda la versión gratis lleva el link de la app, así que la app se promociona sola con cada cobro o recordatorio.
+1. **El cliente usa gratis.** En Caja Fácil, lo gratis incluye todo lo básico; PRO agrega los gráficos de varios meses y la exportación a Excel. En Fiado y Junta, cada mensaje de WhatsApp que manda la versión gratis lleva el link de la app, así que la app se promociona sola con cada cobro o recordatorio.
 2. **Choca con el límite** (15 clientes en Fiado Fácil, 1 junta en Junta Fácil) o quiere quitar la publicidad. Toca **⭐ Pasar a PRO**.
 3. **Página de ventas** (`/#comprar`): ve el precio y tu número Yape/Plin, paga y toca **Enviar pedido por WhatsApp**. Te llega un mensaje ya escrito con el producto, el nombre de su negocio y la captura del pago.
 4. **Tú generas la licencia** en el panel de vendedor (`/vendedor/`): eliges el producto, escribes el nombre y el celular, tocas **Generar licencia** y luego **Enviar por WhatsApp**. Toma unos 20 segundos.
