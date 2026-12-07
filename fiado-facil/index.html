@@ -124,6 +124,16 @@ nav button.on{color:var(--brand);font-weight:700}
 
   <!-- AJUSTES -->
   <section id="vAjustes" class="hidden">
+    <div class="card" id="proCard">
+      <strong>Versión <span id="proBadge">Gratis</span></strong>
+      <p class="muted" id="proInfo"></p>
+      <div id="proBuy">
+        <button class="primary" id="btnBuyPro" style="width:100%">⭐ Pasar a PRO</button>
+        <label for="proCode">¿Ya pagaste? Pega tu código o link de activación</label>
+        <input id="proCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Código de activación">
+        <div style="margin-top:8px"><button id="btnActivate" style="width:100%">Activar</button></div>
+      </div>
+    </div>
     <div class="card">
       <strong>Datos del negocio</strong>
       <label for="shopName">Nombre de la bodega</label>
@@ -142,7 +152,7 @@ nav button.on{color:var(--brand);font-weight:700}
         <button id="btnExport">Descargar copia</button>
         <button id="btnImport">Restaurar copia</button>
       </div>
-      <div style="margin-top:8px"><button id="btnCsv" style="width:100%">Exportar a Excel (CSV)</button></div>
+      <div style="margin-top:8px"><button id="btnCsv" style="width:100%">Exportar a Excel (CSV) ⭐</button></div>
       <input id="fileImport" type="file" accept="application/json,.json" class="hidden">
     </div>
   </section>
@@ -154,5 +164,7 @@ nav button.on{color:var(--brand);font-weight:700}
 </nav>
 <div id="toast" class="toast hidden" role="status"></div>
 
+<script src="../ventas/config.js"></script>
+<script src="../ventas/licencia.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>

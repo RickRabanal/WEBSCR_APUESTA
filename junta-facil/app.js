@@ -6,6 +6,38 @@
   var current = null;   // id de la junta abierta
   var openRound = null; // índice del turno desplegado
 
+  // ---------- versión PRO ----------
+  var V = window.VENTAS || { sitio: '', gratis: { juntas: 1 } };
+  var L = window.Licencia;
+  var pro = false, lic = null;
+  var FREE_MAX = (V.gratis && V.gratis.juntas) || 1;
+  var BUY_URL = '../?plan=junta#comprar';
+
+  function refreshPro() {
+    if (!L) return Promise.resolve();
+    return L.status('junta').then(function (s) { pro = s.pro; lic = s.lic; renderPro(); }).catch(function () {});
+  }
+  function renderPro() {
+    $('proBadge').textContent = pro ? 'PRO ⭐' : 'Gratis';
+    $('proBuy').classList.toggle('hidden', pro);
+    var feat = 'juntas ilimitadas y mensajes sin publicidad.';
+    $('proInfo').textContent = pro ?
+      'Activada para ' + lic.name + (lic.exp ? ' · vence el ' + lic.exp : ' · de por vida') + '. Incluye ' + feat :
+      'Gratis: ' + FREE_MAX + (FREE_MAX === 1 ? ' junta' : ' juntas') + ' y los mensajes llevan el link de la app. PRO: ' + feat +
+      (lic && lic.expired ? ' (Tu código venció el ' + lic.exp + ')' : '');
+  }
+  function askPro(reason) {
+    if (confirm(reason + '\n\n¿Quieres ver cómo pasar a PRO?')) location.href = BUY_URL;
+  }
+  function activate(text) {
+    if (!L) return;
+    L.activate(text, 'junta').then(function (r) {
+      if (!r.ok) return toast(r.reason || 'Código no válido');
+      $('proCode').value = '';
+      refreshPro().then(function () { toast('⭐ ¡PRO activado para ' + r.name + '!'); });
+    }).catch(function (e) { toast(e.message || 'No se pudo activar'); });
+  }
+
   // ---------- almacenamiento ----------
   function load() {
     try {
@@ -37,6 +69,7 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function openWa(phone, text) {
+    if (!pro && V.sitio) text += '\n\n🤝 Junta organizada con Junta Fácil: ' + V.sitio + 'junta-facil/';
     var url = 'https://wa.me/' + (phone || '') + '?text=' + encodeURIComponent(text);
     window.open(url, '_blank', 'noopener');
   }
@@ -139,6 +172,8 @@
     if (!cents) return toast('Cuota no válida. Ej: 100');
     if (!C.isDate(start)) return toast('Elige la fecha de la primera entrega');
     if (yape && !C.normalizePhone(yape)) return toast('Número Yape/Plin no válido');
+    if (!pro && state.juntas.length >= FREE_MAX)
+      return askPro('La versión gratis permite ' + FREE_MAX + (FREE_MAX === 1 ? ' junta' : ' juntas') + ' a la vez.');
     var j = { id: uid(), name: name, cents: cents, freq: $('jFreq').value, start: start,
       receiverPays: $('jRecv').checked, yape: yape, members: [], paid: {}, delivered: {} };
     state.juntas.push(j); save();
@@ -236,6 +271,8 @@
     $('tabAjustes').onclick = function () {
       $('title').textContent = 'Ajustes'; $('subtitle').textContent = 'Junta Fácil'; show('vAjustes');
     };
+    $('btnBuyPro').onclick = function () { location.href = BUY_URL; };
+    $('btnActivate').onclick = function () { activate($('proCode').value); };
     $('btnExport').onclick = function () {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' }));
@@ -260,6 +297,17 @@
   }
 
   load(); bind(); renderList();
+  // Link de activación: al abrir la app o si ya estaba abierta (solo cambia el #)
+  function checkLink() {
+    if (!L) return Promise.resolve();
+    return L.fromLink('junta').then(function (r) {
+      if (!r) return;
+      if (!r.ok) return toast(r.reason || 'Código no válido');
+      return refreshPro().then(function () { toast('⭐ ¡PRO activado para ' + r.name + '!'); });
+    }).catch(function (e) { toast(e.message || 'No se pudo activar'); });
+  }
+  refreshPro().then(checkLink);
+  window.addEventListener('hashchange', checkLink);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }

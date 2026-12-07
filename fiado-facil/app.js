@@ -7,6 +7,41 @@
   var state = { clients: [], cfg: { shop: '', yape: '', tpl: DEFAULT_TPL } };
   var current = null; // id del cliente abierto
 
+  // ---------- versión PRO ----------
+  var V = window.VENTAS || { sitio: '', gratis: { clientesFiado: 15 } };
+  var L = window.Licencia;
+  var pro = false, lic = null;
+  var FREE_MAX = (V.gratis && V.gratis.clientesFiado) || 15;
+  var BUY_URL = '../?plan=fiado#comprar';
+
+  function refreshPro() {
+    if (!L) return Promise.resolve();
+    return L.status('fiado').then(function (s) { pro = s.pro; lic = s.lic; renderPro(); }).catch(function () {});
+  }
+  function renderPro() {
+    $('proBadge').textContent = pro ? 'PRO ⭐' : 'Gratis';
+    $('proBuy').classList.toggle('hidden', pro);
+    if (pro) {
+      $('proInfo').textContent = 'Activada para ' + lic.name + (lic.exp ? ' · vence el ' + lic.exp : ' · de por vida') +
+        '. Clientes ilimitados, mensajes sin publicidad y exportación a Excel.';
+    } else {
+      $('proInfo').textContent = 'Gratis: hasta ' + FREE_MAX + ' clientes y los mensajes llevan el link de la app. ' +
+        'PRO: clientes ilimitados, mensajes sin publicidad y exportación a Excel.' +
+        (lic && lic.expired ? ' (Tu código venció el ' + lic.exp + ')' : '');
+    }
+  }
+  function askPro(reason) {
+    if (confirm(reason + '\n\n¿Quieres ver cómo pasar a PRO?')) location.href = BUY_URL;
+  }
+  function activate(text) {
+    if (!L) return;
+    L.activate(text, 'fiado').then(function (r) {
+      if (!r.ok) return toast(r.reason || 'Código no válido');
+      $('proCode').value = '';
+      refreshPro().then(function () { toast('⭐ ¡PRO activado para ' + r.name + '!'); });
+    }).catch(function (e) { toast(e.message || 'No se pudo activar'); });
+  }
+
   // ---------- almacenamiento ----------
   function load() {
     try {
@@ -102,6 +137,8 @@
     if (phone && !C.normalizePhone(phone)) return toast('Celular no válido (9 dígitos, empieza con 9)');
     if (state.clients.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); }))
       return toast('Ya existe un cliente con ese nombre');
+    if (!pro && state.clients.length >= FREE_MAX)
+      return askPro('La versión gratis permite hasta ' + FREE_MAX + ' clientes.');
     state.clients.push({ id: uid(), name: name, phone: phone, movs: [] });
     save();
     $('newName').value = ''; $('newPhone').value = '';
@@ -131,6 +168,7 @@
     var msg = C.fillTemplate(state.cfg.tpl || DEFAULT_TPL, {
       nombre: c.name, monto: C.formatSoles(b), bodega: state.cfg.shop || 'tu bodega', yape: state.cfg.yape || '-'
     });
+    if (!pro && V.sitio) msg += '\n\n📒 Cuenta llevada con Fiado Fácil: ' + V.sitio + 'fiado-facil/';
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   }
 
@@ -194,7 +232,10 @@
     $('btnExport').onclick = function () {
       download('fiado-facil-' + today() + '.json', JSON.stringify(state, null, 1), 'application/json');
     };
+    $('btnBuyPro').onclick = function () { location.href = BUY_URL; };
+    $('btnActivate').onclick = function () { activate($('proCode').value); };
     $('btnCsv').onclick = function () {
+      if (!pro) return askPro('Exportar a Excel es parte de la versión PRO.');
       download('fiados-' + today() + '.csv', C.toCSV(state.clients), 'text/csv;charset=utf-8');
     };
     $('btnImport').onclick = function () { $('fileImport').click(); };
@@ -216,6 +257,17 @@
   }
 
   load(); bind(); renderClients();
+  // Link de activación: al abrir la app o si ya estaba abierta (solo cambia el #)
+  function checkLink() {
+    if (!L) return Promise.resolve();
+    return L.fromLink('fiado').then(function (r) {
+      if (!r) return;
+      if (!r.ok) return toast(r.reason || 'Código no válido');
+      return refreshPro().then(function () { toast('⭐ ¡PRO activado para ' + r.name + '!'); });
+    }).catch(function (e) { toast(e.message || 'No se pudo activar'); });
+  }
+  refreshPro().then(checkLink);
+  window.addEventListener('hashchange', checkLink);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }

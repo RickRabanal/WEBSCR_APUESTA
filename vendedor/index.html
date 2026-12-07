@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de Ventas</title>
+<meta name="theme-color" content="#1f2937">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--muted:#5c6270;--line:#e1e4ea;--brand:#1f2937;--brand-ink:#fff;--ok:#067647;--wa:#128c4a;--warn:#b42318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--card:#1a1d23;--ink:#eceef2;--muted:#a1a7b3;--line:#2a2e36;--brand:#e5e7eb;--brand-ink:#111827;--ok:#6ee7a8;--wa:#3ddc84;--warn:#ff8a80}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--brand);color:var(--brand-ink);padding:16px}
+header h1{margin:0;font-size:20px}
+header .sub{opacity:.8;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:13px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{font-size:13px;word-break:break-all}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+label.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px}
+label.check input{width:20px;height:20px}
+button{font:inherit;border:0;border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.primary{background:var(--brand);color:var(--brand-ink);font-weight:600}
+button.wa{background:var(--wa);color:#fff;font-weight:600}
+button.block{width:100%}
+button.small{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.stats .v{font-size:20px;font-weight:700}
+.sale{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sale:last-child{border-bottom:0}
+.name{font-weight:600;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;max-width:90vw}
+.empty{text-align:center;color:var(--muted);padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Panel de Ventas</h1>
+  <div class="sub">Genera y envía licencias PRO</div>
+</header>
+<main>
+  <!-- BLOQUEADO -->
+  <section id="vLock" class="card">
+    <strong>🔒 Entrar</strong>
+    <p class="muted">Escribe tu clave de vendedor. Solo tú puedes generar licencias.</p>
+    <label for="pass">Clave de vendedor</label>
+    <input id="pass" type="password" autocomplete="current-password" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX">
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="remember"> Recordar en este celular</label>
+    <div style="margin-top:12px"><button class="primary block" id="btnUnlock">Entrar</button></div>
+  </section>
+
+  <!-- PANEL -->
+  <section id="vPanel" class="hidden">
+    <div class="card">
+      <div class="stats">
+        <div><div class="muted">Hoy</div><div class="v" id="stToday">S/ 0</div></div>
+        <div><div class="muted">Este mes</div><div class="v" id="stMonth">S/ 0</div></div>
+        <div><div class="muted">Total</div><div class="v" id="stAll">S/ 0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Nueva venta</strong>
+      <label for="plan">Producto</label>
+      <select id="plan">
+        <option value="fiado">Fiado Fácil PRO</option>
+        <option value="junta">Junta Fácil PRO</option>
+        <option value="pack">Pack: las dos apps PRO</option>
+      </select>
+      <label for="biz">Nombre del cliente o negocio</label>
+      <input id="biz" maxlength="50" placeholder="Bodega Doña Carmen">
+      <label for="phone">WhatsApp del cliente</label>
+      <input id="phone" inputmode="tel" maxlength="15" placeholder="987 654 321">
+      <div class="row">
+        <div><label for="dur">Duración</label>
+          <select id="dur">
+            <option value="0">De por vida</option>
+            <option value="1">1 mes</option>
+            <option value="3">3 meses</option>
+            <option value="12">12 meses</option>
+          </select>
+        </div>
+        <div><label for="amount">Cobrado (S/)</label><input id="amount" inputmode="decimal"></div>
+      </div>
+      <div style="margin-top:12px"><button class="primary block" id="btnGen">Generar licencia</button></div>
+
+      <div id="result" class="hidden">
+        <label for="msg">Mensaje para el cliente</label>
+        <textarea id="msg" rows="9" readonly></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="wa" id="btnSend">Enviar por WhatsApp</button>
+          <button id="btnCopy">Copiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <strong>Mis ventas</strong>
+        <button class="small" id="btnCsv" style="flex:0;white-space:nowrap">Exportar CSV</button>
+      </div>
+      <div id="sales"></div>
+    </div>
+
+    <div class="card"><button class="block" id="btnLogout">Cerrar sesión en este celular</button></div>
+  </section>
+</main>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="../ventas/config.js"></script>
+<script src="../ventas/licencia.js"></script>
+<script>
+(function () {
+  'use strict';
+  var V = window.VENTAS, L = window.Licencia;
+  var KEY_STORE = 'vendedor.clave', SALES = 'vendedor.ventas';
+  var NAMES = { fiado: 'Fiado Fácil PRO', junta: 'Junta Fácil PRO', pack: 'Pack Fiado Fácil + Junta Fácil PRO' };
+  var privateKey = null, last = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var subtle = window.crypto && window.crypto.subtle;
+
+  var tt;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(function () { t.classList.add('hidden'); }, 2800); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('⚠️ No se pudo guardar'); return false; } }
+  function phone51(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('51') === 0) d = d.slice(2); return /^9\d{8}$/.test(d) ? '51' + d : null; }
+  function soles(n) { return 'S/ ' + (Math.round(n * 100) / 100).toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+
+  function importPriv(jwk) { return subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']); }
+
+  function unlock() {
+    var pass = $('pass').value.trim().toUpperCase();
+    if (!pass) return toast('Escribe tu clave');
+    if (!subtle) return toast('Abre esta página desde su link https');
+    $('btnUnlock').disabled = true; $('btnUnlock').textContent = 'Comprobando…';
+    fetch('clave.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (box) {
+      return subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+        return subtle.deriveKey({ name: 'PBKDF2', salt: L.b64uDec(box.salt), iterations: box.iter, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      }).then(function (aes) {
+        return subtle.decrypt({ name: 'AES-GCM', iv: L.b64uDec(box.iv) }, aes, L.b64uDec(box.ct));
+      });
+    }).then(function (plain) {
+      var jwk = JSON.parse(new TextDecoder().decode(plain));
+      if ($('remember').checked) put(KEY_STORE, jwk);
+      return importPriv(jwk);
+    }).then(function (k) { privateKey = k; $('pass').value = ''; openPanel(); })
+      .catch(function () { toast('Clave incorrecta'); })
+      .then(function () { $('btnUnlock').disabled = false; $('btnUnlock').textContent = 'Entrar'; });
+  }
+
+  function openPanel() {
+    $('vLock').classList.add('hidden'); $('vPanel').classList.remove('hidden');
+    setPrice(); renderSales();
+  }
+  function setPrice() { $('amount').value = (V.precios && V.precios[$('plan').value]) || ''; }
+
+  function addMonths(months) {
+    if (!months) return '';
+    var d = new Date(); var day = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + months);
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return L.today(d);
+  }
+
+  function links(plan, code) {
+    var base = V.sitio;
+    var out = [];
+    if (plan !== 'junta') out.push({ app: 'Fiado Fácil', url: base + 'fiado-facil/#activar=' + code });
+    if (plan !== 'fiado') out.push({ app: 'Junta Fácil', url: base + 'junta-facil/#activar=' + code });
+    return out;
+  }
+
+  function buildMsg(sale) {
+    var ls = links(sale.plan, sale.code);
+    var lines = ['¡Gracias por tu compra, ' + sale.name + '! 🎉', '',
+      'Tu *' + NAMES[sale.plan] + '* ya está listo' + (sale.exp ? ' (válido hasta el ' + sale.exp + ')' : ' (de por vida)') + '.',
+      'Toca ' + (ls.length > 1 ? 'cada link' : 'este link') + ' desde el celular donde usas la app para activarlo:', ''];
+    ls.forEach(function (l) { lines.push(ls.length > 1 ? l.app + ': ' + l.url : l.url); });
+    lines.push('', 'Si instalaste la app en la pantalla de inicio y no se activa, ábrela, ve a ⚙️ Ajustes y pega este código:', sale.code);
+    return lines.join('\n');
+  }
+
+  function generate() {
+    if (!privateKey) return;
+    var plan = $('plan').value, name = $('biz').value.trim(), ph = $('phone').value.trim();
+    var amount = Number(String($('amount').value).replace(',', '.'));
+    if (!name) return toast('Escribe el nombre del cliente');
+    if (ph && !phone51(ph)) return toast('Celular no válido (9 dígitos, empieza con 9)');
+    if (!(amount >= 0)) return toast('Monto no válido');
+    var exp = addMonths(Number($('dur').value));
+    var payload = { p: plan, n: name.slice(0, 50), e: exp, t: L.today() };
+    L.sign(privateKey, payload).then(function (code) {
+      return L.verify(code).then(function (chk) {
+        if (!chk.ok) throw new Error('La clave no coincide con la de las apps');
+        var sale = { at: Date.now(), plan: plan, name: payload.n, phone: ph, amount: amount, exp: exp, code: code };
+        var list = get(SALES, []); list.push(sale); put(SALES, list);
+        last = sale;
+        $('msg').value = buildMsg(sale);
+        $('result').classList.remove('hidden');
+        $('biz').value = ''; $('phone').value = '';
+        renderSales();
+        toast('✅ Licencia generada');
+      });
+    }).catch(function (e) { toast(e.message || 'No se pudo generar'); });
+  }
+
+  function send(sale) {
+    var p = phone51(sale.phone);
+    window.open('https://wa.me/' + (p || '') + '?text=' + encodeURIComponent(buildMsg(sale)), '_blank', 'noopener');
+  }
+
+  function renderSales() {
+    var list = get(SALES, []);
+    var now = new Date(), today = L.today(now), month = today.slice(0, 7);
+    var sum = function (f) { return list.filter(f).reduce(function (a, s) { return a + (Number(s.amount) || 0); }, 0); };
+    $('stToday').textContent = soles(sum(function (s) { return L.today(new Date(s.at)) === today; }));
+    $('stMonth').textContent = soles(sum(function (s) { return L.today(new Date(s.at)).slice(0, 7) === month; }));
+    $('stAll').textContent = soles(sum(function () { return true; }));
+    $('sales').innerHTML = list.length ? list.slice().reverse().map(function (s, i) {
+      var idx = list.length - 1 - i;
+      return '<div class="sale"><div><div class="name">' + esc(s.name) + '</div><div class="muted">' +
+        esc(NAMES[s.plan]) + ' · ' + new Date(s.at).toLocaleDateString('es-PE') + (s.exp ? ' · vence ' + esc(s.exp) : '') +
+        '</div></div><div style="text-align:right"><div class="name">' + soles(s.amount) + '</div>' +
+        '<button class="small" data-resend="' + idx + '">Reenviar</button></div></div>';
+    }).join('') : '<div class="empty">Aún no hay ventas</div>';
+  }
+
+  function csv() {
+    var cell = function (v) { var s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    var rows = [['Fecha', 'Producto', 'Cliente', 'Celular', 'Monto', 'Vence', 'Código']].concat(get(SALES, []).map(function (s) {
+      return [new Date(s.at).toLocaleString('es-PE'), NAMES[s.plan], s.name, s.phone, s.amount, s.exp || 'De por vida', s.code];
+    }));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'ventas-' + L.today() + '.csv'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  $('btnUnlock').onclick = unlock;
+  $('pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+  $('plan').onchange = setPrice;
+  $('btnGen').onclick = generate;
+  $('btnSend').onclick = function () { if (last) send(last); };
+  $('btnCopy').onclick = function () {
+    var t = $('msg');
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { toast('Copiado'); })
+      .catch(function () { t.select(); document.execCommand('copy'); toast('Copiado'); });
+  };
+  $('sales').onclick = function (e) {
+    var i = e.target.getAttribute('data-resend'); if (i === null) return;
+    var s = get(SALES, [])[Number(i)]; if (s) send(s);
+  };
+  $('btnCsv').onclick = csv;
+  $('btnLogout').onclick = function () {
+    if (!confirm('¿Cerrar sesión? Tus ventas guardadas se mantienen.')) return;
+    try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+    privateKey = null; location.reload();
+  };
+
+  var saved = get(KEY_STORE, null);
+  if (saved && subtle) importPriv(saved).then(function (k) { privateKey = k; openPanel(); }).catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -2,28 +2,230 @@
 <html lang="es-PE">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Micro Apps Perú</title>
-<meta name="description" content="Apps simples y gratuitas para negocios y grupos en el Perú.">
+<meta name="description" content="Apps para bodegas y juntas en el Perú: controla los fiados, organiza tu pandero y cobra por WhatsApp con Yape o Plin. Pruébalas gratis.">
+<meta property="og:title" content="Micro Apps Perú: cobra tus fiados y organiza tu junta">
+<meta property="og:description" content="Apps gratis para tu celular. Cobra por WhatsApp con Yape o Plin. Funcionan sin internet.">
+<meta property="og:image" content="https://rickrabanal.github.io/WEBSCR_APUESTA/ventas/compartir.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="fiado-facil/icon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--muted:#5c6270;--line:#e1e4ea}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--card:#1a1d23;--ink:#eceef2;--muted:#a1a7b3;--line:#2a2e36}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:560px;margin:0 auto;padding:32px 16px}
-h1{font-size:26px;margin:0 0 4px}
-p{color:var(--muted);margin:0 0 20px}
-a.card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;color:inherit;text-decoration:none}
-a.card img{width:56px;height:56px;border-radius:14px;flex:none}
-a.card strong{font-size:18px}
-a.card span{display:block;color:var(--muted);font-size:14px}
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--muted:#5c6270;--line:#e1e4ea;--brand:#0f766e;--brand-ink:#fff;--accent:#6d28d9;--wa:#128c4a;--soft:#e6f4f1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--card:#1a1d23;--ink:#eceef2;--muted:#a1a7b3;--line:#2a2e36;--brand:#2dd4bf;--brand-ink:#04201c;--accent:#a78bfa;--wa:#3ddc84;--soft:#14302b}}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:0 16px 40px}
+.hero{padding:36px 0 20px}
+.hero h1{font-size:30px;line-height:1.15;margin:0 0 10px}
+.hero p{color:var(--muted);margin:0 0 18px;font-size:17px}
+h2{font-size:22px;margin:32px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.app{display:flex;gap:14px}
+.app img{width:56px;height:56px;border-radius:14px;flex:none}
+.app h3{margin:0 0 4px;font-size:19px}
+.app ul{margin:6px 0 12px;padding-left:18px;color:var(--muted);font-size:15px}
+.btn{display:inline-block;font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;text-decoration:none;text-align:center;background:var(--line);color:var(--ink)}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.block{display:block;width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.prices{display:grid;gap:12px}
+.price{position:relative}
+.price .amt{font-size:32px;font-weight:800}
+.price .amt small{font-size:14px;font-weight:500;color:var(--muted)}
+.price.best{border:2px solid var(--brand)}
+.tag{position:absolute;top:-11px;right:14px;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px}
+.free{font-size:14px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th:not(:first-child),td:not(:first-child){text-align:center}
+.step{display:flex;gap:12px;margin:14px 0}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-weight:700;display:flex;align-items:center;justify-content:center}
+.payto{background:var(--soft);border-radius:12px;padding:12px;margin-top:8px}
+.payto .n{font-size:22px;font-weight:800;letter-spacing:.5px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+summary{font-weight:600;cursor:pointer}
+details p{color:var(--muted);margin:8px 0 0}
+.soon{background:var(--soft);border-radius:12px;padding:12px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:20}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 16px}
 </style>
 </head>
 <body>
 <main>
-  <h1>Micro Apps Perú 🇵🇪</h1>
-  <p>Apps gratuitas que funcionan en el celular, sin internet y sin registrarse.</p>
-  <a class="card" href="fiado-facil/"><img src="fiado-facil/icon.svg" alt=""><div><strong>Fiado Fácil</strong><span>Cuaderno de fiados para bodegas. Cobra por WhatsApp con Yape/Plin.</span></div></a>
-  <a class="card" href="junta-facil/"><img src="junta-facil/icon.svg" alt=""><div><strong>Junta Fácil</strong><span>Organiza tu junta o pandero: sorteo de turnos, quién pagó y recordatorios.</span></div></a>
+  <section class="hero">
+    <h1>Cobra tus fiados y organiza tu junta desde el celular 📱</h1>
+    <p>Apps simples para bodegas, mercados y grupos del Perú. Cobran por WhatsApp con Yape o Plin y funcionan sin internet.</p>
+    <a class="btn primary" href="#apps">Probar gratis</a>
+    <a class="btn" href="#precios">Ver precios</a>
+  </section>
+
+  <h2 id="apps">Las apps</h2>
+  <div class="card app">
+    <img src="fiado-facil/icon.svg" alt="">
+    <div>
+      <h3>Fiado Fácil</h3>
+      <div class="free">El cuaderno de fiados, pero en tu celular.</div>
+      <ul>
+        <li>Anota fiados y pagos en segundos</li>
+        <li>Ve cuánto te deben en total y quién debe más</li>
+        <li>Cobra por WhatsApp con un toque, con tu Yape/Plin</li>
+      </ul>
+      <a class="btn primary" href="fiado-facil/">Probar gratis</a>
+    </div>
+  </div>
+  <div class="card app">
+    <img src="junta-facil/icon.svg" alt="">
+    <div>
+      <h3>Junta Fácil</h3>
+      <div class="free">Tu junta o pandero ordenado, sin peleas.</div>
+      <ul>
+        <li>Sorteo de turnos y fechas automáticas</li>
+        <li>Quién pagó y cuánto se recaudó en cada turno</li>
+        <li>Recordatorios y calendario por WhatsApp</li>
+      </ul>
+      <a class="btn primary" href="junta-facil/">Probar gratis</a>
+    </div>
+  </div>
+
+  <h2 id="precios">Precios</h2>
+  <div class="card">
+    <table>
+      <tr><th></th><th>Gratis</th><th>PRO ⭐</th></tr>
+      <tr><td>Fiado Fácil: clientes</td><td id="tFree"></td><td>Ilimitados</td></tr>
+      <tr><td>Junta Fácil: juntas</td><td id="tFreeJ"></td><td>Ilimitadas</td></tr>
+      <tr><td>Mensajes sin publicidad</td><td>—</td><td>✅</td></tr>
+      <tr><td>Exportar a Excel</td><td>—</td><td>✅</td></tr>
+    </table>
+  </div>
+  <div class="prices">
+    <div class="card price best">
+      <span class="tag">Más conveniente</span>
+      <strong>Pack: las dos apps PRO</strong>
+      <div class="amt"><span data-price="pack"></span> <small>pago único</small></div>
+      <button class="btn primary block" data-buy="pack">Comprar pack</button>
+    </div>
+    <div class="card price">
+      <strong>Fiado Fácil PRO</strong>
+      <div class="amt"><span data-price="fiado"></span> <small>pago único</small></div>
+      <button class="btn block" data-buy="fiado">Comprar</button>
+    </div>
+    <div class="card price">
+      <strong>Junta Fácil PRO</strong>
+      <div class="amt"><span data-price="junta"></span> <small>pago único</small></div>
+      <button class="btn block" data-buy="junta">Comprar</button>
+    </div>
+  </div>
+
+  <h2 id="comprar">Cómo comprar</h2>
+  <div class="card">
+    <div id="soon" class="soon hidden">🚧 Las compras abren muy pronto. Mientras tanto, usa las apps gratis.</div>
+    <div id="buyForm">
+      <label for="bPlan">Producto</label>
+      <select id="bPlan">
+        <option value="pack">Pack: las dos apps PRO</option>
+        <option value="fiado">Fiado Fácil PRO</option>
+        <option value="junta">Junta Fácil PRO</option>
+      </select>
+      <label for="bName">Nombre de tu negocio o tu nombre</label>
+      <input id="bName" maxlength="50" placeholder="Ej: Bodega Doña Carmen">
+
+      <div class="step"><div class="num">1</div><div style="flex:1">
+        <strong>Paga <span id="bAmount"></span></strong>
+        <div class="payto" id="yapeBox">
+          <div class="muted">Yape o Plin al número</div>
+          <div class="n" id="yapeNum"></div>
+          <div class="muted" id="yapeName"></div>
+          <button class="btn" id="btnCopyYape" style="margin-top:8px">Copiar número</button>
+        </div>
+        <a class="btn block hidden" id="mpLink" target="_blank" rel="noopener" style="margin-top:8px">Pagar con tarjeta (Mercado Pago)</a>
+      </div></div>
+
+      <div class="step"><div class="num">2</div><div style="flex:1">
+        <strong>Envía tu comprobante</strong>
+        <p class="free" style="margin:4px 0 8px">Se abre WhatsApp con tu pedido ya escrito. Solo adjunta la captura del pago.</p>
+        <button class="btn wa block" id="btnOrder">Enviar pedido por WhatsApp</button>
+      </div></div>
+
+      <div class="step"><div class="num">3</div><div style="flex:1">
+        <strong>Recibe tu link de activación</strong>
+        <p class="free" style="margin:4px 0 0">Te llega por WhatsApp. Lo tocas desde tu celular y tu app queda en PRO. Tus datos no se pierden.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Necesito internet?</summary><p>Solo la primera vez que abres la app. Después funciona sin internet. Para enviar mensajes de WhatsApp sí necesitas datos.</p></details>
+  <details><summary>¿Dónde se guardan mis datos?</summary><p>Solo en tu celular. Nadie más los ve, ni nosotros. Por eso recomendamos descargar una copia de seguridad cada semana desde ⚙️ Ajustes.</p></details>
+  <details><summary>¿Cómo la instalo como app?</summary><p>Abre la app en el navegador. En iPhone toca Compartir → “Agregar a pantalla de inicio”. En Android toca el menú ⋮ → “Instalar app” o “Agregar a la pantalla principal”.</p></details>
+  <details><summary>¿El PRO es mensual?</summary><p>No, es un pago único. Pagas una vez y lo usas para siempre en tu celular.</p></details>
+  <details><summary>¿Y si cambio de celular?</summary><p>Descarga tu copia de seguridad, restáurala en el nuevo celular y vuelve a tocar tu link de activación.</p></details>
 </main>
+<footer>Micro Apps Perú 🇵🇪</footer>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="ventas/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var V = window.VENTAS;
+  var NAMES = { fiado: 'Fiado Fácil PRO', junta: 'Junta Fácil PRO', pack: 'Pack Fiado Fácil + Junta Fácil PRO' };
+  var $ = function (id) { return document.getElementById(id); };
+  function phone51(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('51') === 0) d = d.slice(2); return /^9\d{8}$/.test(d) ? '51' + d : null; }
+  function soles(n) { return 'S/ ' + n; }
+  var tt;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(function () { t.classList.add('hidden'); }, 2500); }
+
+  var wa = phone51(V.whatsapp);
+  var open = !!wa && !!(phone51(V.yape) || (V.mercadoPago && (V.mercadoPago.fiado || V.mercadoPago.junta || V.mercadoPago.pack)));
+
+  document.querySelectorAll('[data-price]').forEach(function (el) { el.textContent = soles(V.precios[el.getAttribute('data-price')]); });
+  $('tFree').textContent = 'Hasta ' + V.gratis.clientesFiado;
+  $('tFreeJ').textContent = V.gratis.juntas;
+  $('soon').classList.toggle('hidden', open);
+  $('buyForm').classList.toggle('hidden', !open);
+
+  function update() {
+    var plan = $('bPlan').value;
+    $('bAmount').textContent = soles(V.precios[plan]);
+    var y = V.yape ? String(V.yape).replace(/\D/g, '').replace(/^51(?=9\d{8}$)/, '') : '';
+    $('yapeBox').classList.toggle('hidden', !y);
+    $('yapeNum').textContent = y.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+    $('yapeName').textContent = V.titular ? 'A nombre de ' + V.titular : '';
+    var mp = V.mercadoPago && V.mercadoPago[plan];
+    $('mpLink').classList.toggle('hidden', !mp);
+    if (mp) $('mpLink').href = mp;
+  }
+
+  var qp = new URLSearchParams(location.search).get('plan');
+  if (qp && NAMES[qp]) $('bPlan').value = qp;
+  update();
+  $('bPlan').onchange = update;
+
+  document.querySelectorAll('[data-buy]').forEach(function (b) {
+    b.onclick = function () { $('bPlan').value = b.getAttribute('data-buy'); update(); location.hash = 'comprar'; $('comprar').scrollIntoView(); };
+  });
+  $('btnCopyYape').onclick = function () {
+    var n = $('yapeNum').textContent.replace(/\s/g, '');
+    (navigator.clipboard ? navigator.clipboard.writeText(n) : Promise.reject()).then(function () { toast('Número copiado'); })
+      .catch(function () { toast('Número: ' + n); });
+  };
+  $('btnOrder').onclick = function () {
+    var name = $('bName').value.trim();
+    if (!name) { toast('Escribe el nombre de tu negocio'); $('bName').focus(); return; }
+    var plan = $('bPlan').value;
+    var msg = 'Hola 👋, quiero comprar *' + NAMES[plan] + '* (' + soles(V.precios[plan]) + ').\n' +
+      'Nombre del negocio: *' + name + '*\nTe adjunto la captura de mi pago.';
+    window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  };
+})();
+</script>
 </body>
 </html>

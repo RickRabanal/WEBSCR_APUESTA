@@ -1,6 +1,6 @@
 // Funciona sin internet: guarda los archivos de la app en el celular.
-var CACHE = 'fiadofacil-v1';
-var FILES = ['./', 'index.html', 'core.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
+var CACHE = 'fiadofacil-v2';
+var FILES = ['./', 'index.html', 'core.js', 'app.js', 'manifest.webmanifest', 'icon.svg', '../ventas/config.js', '../ventas/licencia.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
